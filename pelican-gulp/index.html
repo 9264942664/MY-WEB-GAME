@@ -39,6 +39,11 @@
   #bar button{font-size:16px;font-weight:normal;color:#fff;min-width:44px;height:44px;padding:0 12px;border-radius:12px;
     background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);box-shadow:none}
   #bar button:active{transform:none;box-shadow:none;background:rgba(255,255,255,.25)}
+  #win{align-items:flex-end;background:linear-gradient(180deg,rgba(6,24,48,0) 40%,rgba(6,24,48,.6))}
+  #win .card{margin-bottom:4vh;padding:20px 32px}
+  #win .stats{grid-template-columns:repeat(4,1fr);margin:12px 0 18px}
+  #win .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  #btnKeep{background:linear-gradient(180deg,#bdf3ff,#4fc3ff);box-shadow:0 5px 0 #1b7fae,0 10px 24px rgba(0,0,0,.3);color:#063550}
   .tbtn{position:fixed;bottom:22px;width:84px;height:84px;border-radius:50%;z-index:4;
     background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:17px;font-weight:bold;
     display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -59,6 +64,7 @@
       <li data-t="li4"></li>
       <li data-t="li5"></li>
       <li data-t="li6"></li>
+      <li data-t="li7"></li>
     </ul>
     <button id="btnStart" data-t="start"></button>
     <div class="sub" style="margin:10px 0 0;font-size:14px" data-t="startKey"></div>
@@ -91,6 +97,19 @@
   </div>
 </div>
 
+<div id="win" class="overlay hidden">
+  <div class="card">
+    <h1 data-t="winCard" style="font-size:38px"></h1>
+    <div class="stats">
+      <div class="stat"><span data-t="score"></span><b id="wScore">0</b></div>
+      <div class="stat"><span data-t="dist"></span><b id="wDist">0</b></div>
+      <div class="stat"><span data-t="gulpStat"></span><b id="wGulp">0</b></div>
+      <div class="stat"><span data-t="time"></span><b id="wTime">0</b></div>
+    </div>
+    <div class="btns"><button id="btnKeep" data-t="keep"></button><button id="btnAgain2" data-t="again"></button></div>
+  </div>
+</div>
+
 <div id="bar"><button id="bPause" title="Pause">⏸</button><button id="bMute" title="Sound">🔊</button><button id="bLang" data-t="langShort"></button></div>
 <div id="tDive" class="tbtn hidden" data-t="dive"></div>
 <div id="tGulp" class="tbtn hidden" data-t="gulp"></div>
@@ -101,6 +120,7 @@
 const cvs = document.getElementById('game');
 const ctx = cvs.getContext('2d');
 const VH = 720, WATER = 430, FLOOR = 700, CAP = 6;
+const WIN_SCORE = 3000; // points needed to clear the game
 let VW = 1280, viewH = 720, offY = 0, scale = 1, dpr = 1;
 
 const R = (a, b) => a + Math.random() * (b - a);
@@ -130,7 +150,10 @@ const I18N = {
     li6: '<kbd>←</kbd> hold: slow down to line up with fish. Your hunger bar drains over time, and watch your oxygen underwater',
     start: 'Start game', startKey: 'or press any arrow key', paused: 'Paused', pauseSub: 'Press <kbd>Esc</kbd> or click the button to continue', resume: 'Resume',
     over: 'Game over', record: '🎉 New record!', score: 'Score', best: 'Best', dist: 'Distance', gulpStat: 'Biggest gulp',
+    li7: `Reach <b>${WIN_SCORE}</b> points to clear the game`,
     again: 'Play again', dive: 'Dive', gulp: 'Gulp', langBtn: '中文',
+    goal: (t, w) => `Goal ${t} / ${w}`, cleared: 'Cleared ✓', winTitle: 'Congratulations, Charlize!', winSub: 'You cleared Pelican Gulp!',
+    winCard: 'Stage cleared!', time: 'Time', keep: 'Keep playing',
     feast: 'Full feast!', big: 'Big gulp!', small: 'Gulp', meters: (n) => n + ' m', fishN: (n) => n + ' fish',
     breath: 'Out of breath!', starve: 'Fainted from hunger... remember to gulp your fish',
     golden: 'Golden +3', full: 'Pouch full, gulp now!', noRoom: 'No room! Press → to gulp!',
@@ -150,7 +173,10 @@ const I18N = {
     li6: '按住 <kbd>←</kbd>：减速，方便对准鱼。饱腹值会慢慢下降，在水下要注意氧气',
     start: '开始游戏', startKey: '或按任意方向键开始', paused: '暂停', pauseSub: '按 <kbd>Esc</kbd> 或点击按钮继续', resume: '继续',
     over: '游戏结束', record: '🎉 新纪录！', score: '得分', best: '最高分', dist: '飞行距离', gulpStat: '最大一口',
+    li7: `达到 <b>${WIN_SCORE}</b> 分即可通关`,
     again: '再来一局', dive: '潜', gulp: '吞', langBtn: 'English',
+    goal: (t, w) => `目标 ${t} / ${w}`, cleared: '已通关 ✓', winTitle: '恭喜 Charlize 通关！', winSub: '你通关了鹈鹕大胃王！',
+    winCard: '通关成功！', time: '用时', keep: '继续玩',
     feast: '满嘴大餐！', big: '好大一口！', small: '咕噜', meters: (n) => n + ' 米', fishN: (n) => n + ' 条',
     breath: '憋不住啦！', starve: '饿晕了……记得吞鱼',
     golden: '金鱼 +3', full: '嘴满了，快吞！', noRoom: '装不下了，按 → 吞！',
@@ -163,11 +189,15 @@ const I18N = {
 let lang = 'en';
 try { const v = localStorage.getItem('pelicanLang'); if (v === 'zh' || v === 'en') lang = v; } catch (e) {}
 const L = (k) => I18N[lang][k];
-let lastOver = null; // { reason, dist, gulp } so the game-over card can be re-translated
+let lastOver = null, lastWin = null; // { reason, dist, gulp } so the game-over card can be re-translated
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.title = L('docTitle');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = L(el.dataset.t); });
+  if (lastWin) {
+    document.getElementById('wDist').textContent = L('meters')(lastWin.dist);
+    document.getElementById('wGulp').textContent = L('fishN')(lastWin.gulp);
+  }
   if (lastOver) {
     document.getElementById('oReason').textContent = L(lastOver.reason);
     document.getElementById('oDist').textContent = L('meters')(lastOver.dist);
@@ -225,6 +255,8 @@ const SFX = {
   hurt: () => { tone(260, 70, 0.35, 'sawtooth', 0.14); noise(0.2, 0.15, 600); },
   steal: () => { tone(1500, 900, 0.1, 'square', 0.05); tone(1400, 800, 0.1, 'square', 0.05, 0.12); },
   full: () => tone(180, 160, 0.12, 'square', 0.05),
+  win: () => [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, f * 1.01, i === 6 ? 0.6 : 0.16, 'triangle', 0.16, i * 0.13)),
+  pop: () => { noise(0.45, 0.16, 2200); tone(160, 60, 0.3, 'sine', 0.12); },
   heart: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.12, 'triangle', 0.12, i * 0.07)),
   flap: () => noise(0.07, 0.035, 700),
 };
@@ -271,7 +303,7 @@ function newGame() {
     p: { x: 0, y: 260, vy: 0, ang: 0, wing: 0, inWater: false, inv: 0, gulp: 0, lastFlapSnd: 0, splashCd: 0 },
     fish: [], haz: [], picks: [], parts: [], texts: [],
     tFish: 0.6, tGull: 4, tJelly: 6, tFly: 5, tHeart: R(22, 32),
-    shake: 0, slowF: 1, fullWarn: 0, maxGulp: 0, fishCount: 0, flapSnd: 0,
+    shake: 0, slowF: 1, won: false, fullWarn: 0, maxGulp: 0, fishCount: 0, flapSnd: 0,
   };
 }
 newGame();
@@ -322,6 +354,8 @@ addEventListener('blur', () => { kFlap = kDive = kSlow = mFlap = tDiveHeld = fal
 
 $('btnStart').onclick = start;
 $('btnRestart').onclick = start;
+$('btnAgain2').onclick = start;
+$('btnKeep').onclick = () => { $('win').classList.add('hidden'); state = 'play'; };
 $('btnResume').onclick = togglePause;
 $('bPause').onclick = () => { $('bPause').blur(); togglePause(); };
 $('bMute').onclick = () => { muted = !muted; $('bMute').textContent = muted ? '🔇' : '🔊'; $('bMute').blur(); };
@@ -332,7 +366,8 @@ function start() {
   newGame();
   G.p.x = VW * 0.26;
   state = 'play';
-  ['menu', 'over', 'pause'].forEach((id) => $(id).classList.add('hidden'));
+  ['menu', 'over', 'pause', 'win'].forEach((id) => $(id).classList.add('hidden'));
+  fw.length = 0; sparksFW.length = 0; confetti.length = 0;
 }
 function togglePause() {
   if (state === 'play') { state = 'pause'; $('pause').classList.remove('hidden'); }
@@ -393,16 +428,17 @@ function gulp() {
   sparkle(hx + 20, hy, n >= CAP ? '#ffe066' : '#ffffff', 6 + n * 3);
   SFX.gulp(n);
 }
+const total = () => G.score + Math.floor(G.dist);
 function gameOver(reason) {
   if (state === 'over') return;
   state = 'over';
-  const g = G, total = g.score + Math.floor(g.dist);
-  const rec = total > best;
-  if (rec) { best = total; try { localStorage.setItem('pelicanBest', best); } catch (e) {} }
+  const g = G, tot = total();
+  const rec = tot > best;
+  if (rec) { best = tot; try { localStorage.setItem('pelicanBest', best); } catch (e) {} }
   lastOver = { reason, dist: Math.floor(g.dist), gulp: g.maxGulp };
   $('oReason').textContent = L(reason);
   $('oRecord').classList.toggle('hidden', !rec);
-  $('oScore').textContent = total;
+  $('oScore').textContent = tot;
   $('oBest').textContent = best;
   $('oDist').textContent = L('meters')(Math.floor(g.dist));
   $('oGulp').textContent = L('fishN')(g.maxGulp);
@@ -426,6 +462,95 @@ function spawnFlyer() {
   splash(g.fish[g.fish.length - 1].x, WATER, 300);
 }
 
+/* ---------- Win celebration: fireworks + confetti ---------- */
+const CONF = ['#ff4d6d', '#ffd34d', '#4fc3ff', '#5ed17a', '#c77dff', '#ff9f2e', '#ffffff'];
+const fw = [], sparksFW = [], confetti = [];
+let winT = 0;
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function win() {
+  const g = G;
+  g.won = true; state = 'win'; winT = 0;
+  kFlap = kDive = kSlow = mFlap = tDiveHeld = false;
+  const tot = total();
+  if (tot > best) { best = tot; try { localStorage.setItem('pelicanBest', best); } catch (e) {} }
+  lastWin = { dist: Math.floor(g.dist), gulp: g.maxGulp };
+  $('wScore').textContent = tot;
+  $('wDist').textContent = L('meters')(lastWin.dist);
+  $('wGulp').textContent = L('fishN')(lastWin.gulp);
+  $('wTime').textContent = Math.floor(g.t / 60) + ':' + String(Math.floor(g.t % 60)).padStart(2, '0');
+  for (let i = 0; i < 180; i++) confetti.push({ x: R(0, VW), y: R(-500, -10), vx: R(-40, 40), vy: R(70, 170),
+    rot: R(0, 6), vr: R(-8, 8), w: R(7, 12), h: R(4, 7), col: pick(CONF), ph: R(0, 6) });
+  for (let i = 0; i < 4; i++) launch(VW * (0.2 + i * 0.2));
+  SFX.win();
+  setTimeout(() => { if (state === 'win') $('win').classList.remove('hidden'); }, 2600);
+}
+function launch(x) {
+  fw.push({ x: x ?? R(VW * 0.12, VW * 0.88), y: VH + offY, vx: R(-30, 30), vy: -R(560, 760), col: pick(CONF) });
+}
+function updateCelebration(dt) {
+  winT += dt;
+  if (state === 'win' && Math.random() < dt * 2.4) launch();
+  for (let i = fw.length - 1; i >= 0; i--) {
+    const r = fw[i];
+    r.x += r.vx * dt; r.y += r.vy * dt; r.vy += 420 * dt;
+    sparksFW.push({ x: r.x, y: r.y, vx: R(-20, 20), vy: R(20, 60), life: 0.35, max: 0.35, col: '#ffe9b0', s: 2 });
+    if (r.vy > -90) { // burst
+      fw.splice(i, 1);
+      const n = 70, sp = R(180, 300), col2 = pick(CONF);
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + R(-0.05, 0.05), v = sp * R(0.55, 1);
+        sparksFW.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: R(1, 1.6), max: 1.6, col: k % 3 ? r.col : col2, s: R(2, 3.5) });
+      }
+      SFX.pop();
+    }
+  }
+  for (let i = sparksFW.length - 1; i >= 0; i--) {
+    const q = sparksFW[i];
+    q.life -= dt;
+    if (q.life <= 0) { sparksFW.splice(i, 1); continue; }
+    q.vx *= Math.pow(0.35, dt); q.vy = q.vy * Math.pow(0.35, dt) + 160 * dt;
+    q.x += q.vx * dt; q.y += q.vy * dt;
+  }
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i];
+    c.ph += dt * 5; c.rot += c.vr * dt;
+    c.x += (c.vx + Math.sin(c.ph) * 40) * dt; c.y += c.vy * dt;
+    if (c.y > VH + offY + 20) { if (state === 'win') { c.y = R(-60, -10); c.x = R(0, VW); } else confetti.splice(i, 1); }
+  }
+}
+function drawCelebration() {
+  if (!fw.length && !sparksFW.length && !confetti.length && state !== 'win') return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const r of fw) { ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, 7); ctx.fill(); }
+  for (const q of sparksFW) {
+    ctx.globalAlpha = Math.min(1, q.life / q.max * 1.4);
+    ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  for (const c of confetti) {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.scale(Math.cos(c.ph), 1);
+    ctx.fillStyle = c.col; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
+  }
+  if (state === 'win') {
+    const a = Math.min(1, winT * 2), pop = winT < 0.6 ? 1 + (0.6 - winT) * 1.5 : 1 + Math.sin(T * 4) * 0.04;
+    const size = Math.min(64, VW / 14);
+    ctx.save(); ctx.translate(VW / 2, 150); ctx.scale(pop, pop); ctx.globalAlpha = a;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `bold ${size}px "Segoe UI",system-ui,"Microsoft YaHei","PingFang SC",sans-serif`;
+    const gr = ctx.createLinearGradient(0, -size / 2, 0, size / 2);
+    gr.addColorStop(0, '#fff6c9'); gr.addColorStop(0.5, '#ffd34d'); gr.addColorStop(1, '#ff9f2e');
+    ctx.shadowColor = 'rgba(255,190,60,.9)'; ctx.shadowBlur = 24;
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(90,35,0,.7)'; ctx.strokeText(L('winTitle'), 0, 0);
+    ctx.fillStyle = gr; ctx.fillText(L('winTitle'), 0, 0);
+    ctx.shadowBlur = 0;
+    ctx.font = `bold ${size * 0.42}px "Segoe UI",system-ui,"Microsoft YaHei","PingFang SC",sans-serif`;
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.strokeText(L('winSub'), 0, size * 0.85);
+    ctx.fillStyle = '#fff'; ctx.fillText(L('winSub'), 0, size * 0.85);
+    ctx.restore();
+  }
+}
+
 function update(dt) {
   const g = G, p = g.p;
   T += dt;
@@ -435,6 +560,11 @@ function update(dt) {
     if (state === 'menu') {
       p.x = VW * 0.3; p.y = 250 + Math.sin(T * 2) * 22; p.wing += dt * 13; p.ang = Math.cos(T * 2) * 0.08;
     }
+    if (state === 'win') { // happy hover
+      p.y += (300 + Math.sin(T * 3) * 26 - p.y) * Math.min(1, dt * 3); p.vy = 0; p.inWater = p.y > WATER;
+      p.wing += dt * 16; p.ang = Math.sin(T * 3) * 0.18;
+    }
+    updateCelebration(dt);
     updateClouds(dt, 160); updateParts(dt, 0);
     return;
   }
@@ -587,6 +717,8 @@ function update(dt) {
     }
   }
 
+  if (!g.won && total() >= WIN_SCORE) win();
+  updateCelebration(dt);
   updateClouds(dt, g.speed);
   updateParts(dt, g.speed);
 }
@@ -921,7 +1053,8 @@ function drawHUD() {
   }
   const ec = g.energy > 50 ? '#5ed17a' : g.energy > 25 ? '#ffc94d' : '#ff5a5a';
   bar(20, 114, 200, 18, g.energy / 100, ec, L('hunger'));
-  if (g.breath < 99.5 || g.p.inWater) bar(20, 138, 200, 18, g.breath / 100, g.breath > 30 ? '#4fc3ff' : '#ff5a5a', L('oxygen'));
+  bar(20, 138, 200, 18, Math.min(1, total() / WIN_SCORE), g.won ? '#5ed17a' : '#f0a500', g.won ? L('cleared') : L('goal')(total(), WIN_SCORE));
+  if (g.breath < 99.5 || g.p.inWater) bar(20, 162, 200, 18, g.breath / 100, g.breath > 30 ? '#4fc3ff' : '#ff5a5a', L('oxygen'));
   // Pouch
   const n = g.pouch.length, cx = VW / 2, sw = 34, x0 = cx - (CAP * sw) / 2;
   const full = n >= CAP, pulse = full ? 0.5 + 0.5 * Math.sin(T * 10) : 0;
@@ -964,7 +1097,8 @@ function render() {
   for (const h of g.haz) if (h.type === 'gull') drawGull(h);
   drawParts();
   drawTexts();
-  if (state === 'play' || state === 'pause' || state === 'over') drawHUD();
+  drawCelebration();
+  if (state === 'play' || state === 'pause' || state === 'over' || state === 'win') drawHUD();
 }
 
 let last = performance.now();

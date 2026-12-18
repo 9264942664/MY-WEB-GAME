@@ -17,7 +17,7 @@ A collection of small browser games. Each game lives in its own folder as a sing
 
 A side-scrolling browser game: fly a pelican over the sea, dive for fish, scoop them into your pouch and gulp them down. The more fish you swallow at once, the bigger the score multiplier.
 
-Play: open [`pelican-gulp/index.html`](pelican-gulp/index.html). Languages: English and 中文.
+Play online: **https://9264942664.github.io/MY-WEB-GAME/pelican-gulp/** (or open [`pelican-gulp/index.html`](pelican-gulp/index.html) locally). Languages: English and 中文.
 
 **Controls**
 
@@ -40,6 +40,7 @@ On touch screens, **Dive** and **Gulp** buttons appear after the first touch.
 - Seagulls steal fish from your pouch, and jellyfish sting.
 - Heart bubbles on the surface restore a life.
 - Your hunger bar drains over time, so keep gulping. Watch your oxygen underwater.
+- **Reach 3000 points to clear the game.** Fireworks celebrate the win, then you can keep playing for a high score.
 
 </details>
 
@@ -60,7 +61,7 @@ On touch screens, **Dive** and **Gulp** buttons appear after the first touch.
 
 英文名 Pelican Gulp。横版飞行游戏：操控一只鹈鹕在海上飞，俯冲潜水把鱼兜进喉囊，再一口吞下。一次吞得越多，分数倍数越高。
 
-玩法：打开 [`pelican-gulp/index.html`](pelican-gulp/index.html)。支持 English 和中文。
+在线玩：**https://9264942664.github.io/MY-WEB-GAME/pelican-gulp/**（也可以在本地打开 [`pelican-gulp/index.html`](pelican-gulp/index.html)）。支持 English 和中文。
 
 **操作**
 
@@ -83,5 +84,6 @@ On touch screens, **Dive** and **Gulp** buttons appear after the first touch.
 - 海鸥会抢你嘴里的鱼，水母会蛰你。
 - 海面上的爱心泡泡能补一条命。
 - 饱腹值会一直下降，记得经常吞鱼；在水下要注意氧气。
+- **达到 3000 分即可通关**，会放烟花庆祝，之后还可以继续玩刷高分。
 
 </details>
