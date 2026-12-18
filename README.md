@@ -10,12 +10,13 @@ Play it by opening [`pelican-gulp/index.html`](pelican-gulp/index.html) in a bro
 
 | Key | Action |
 | --- | --- |
-| Space / ↑ / hold mouse | Flap to fly up |
-| ↓ / S | Dive |
-| E / Enter / right-click | Gulp the fish in your pouch |
-| P / Esc | Pause |
-| M | Mute |
-| L | Switch language (English / 中文) |
+| ↑ (hold) / hold mouse | Flap to fly up |
+| ↓ (hold) | Dive |
+| → / right-click | Gulp the fish in your pouch |
+| ← (hold) | Slow down to line up with fish |
+| Esc | Pause |
+
+Any arrow key starts the game. Pause, mute and language (English / 中文) also have buttons in the top-right corner.
 
 On touch screens, **Dive** and **Gulp** buttons appear after the first touch.
 

@@ -35,6 +35,10 @@
   .lang{display:block;margin:16px auto 0;font-size:14px;font-weight:normal;color:#fff;padding:7px 18px;
     background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);box-shadow:none}
   .lang:active{transform:none;box-shadow:none;background:rgba(255,255,255,.28)}
+  #bar{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:6}
+  #bar button{font-size:16px;font-weight:normal;color:#fff;min-width:44px;height:44px;padding:0 12px;border-radius:12px;
+    background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);box-shadow:none}
+  #bar button:active{transform:none;box-shadow:none;background:rgba(255,255,255,.25)}
   .tbtn{position:fixed;bottom:22px;width:84px;height:84px;border-radius:50%;z-index:4;
     background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:17px;font-weight:bold;
     display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -57,6 +61,7 @@
       <li data-t="li6"></li>
     </ul>
     <button id="btnStart" data-t="start"></button>
+    <div class="sub" style="margin:10px 0 0;font-size:14px" data-t="startKey"></div>
     <button class="lang" data-t="langBtn"></button>
   </div>
 </div>
@@ -86,6 +91,7 @@
   </div>
 </div>
 
+<div id="bar"><button id="bPause" title="Pause">⏸</button><button id="bMute" title="Sound">🔊</button><button id="bLang" data-t="langShort"></button></div>
 <div id="tDive" class="tbtn hidden" data-t="dive"></div>
 <div id="tGulp" class="tbtn hidden" data-t="gulp"></div>
 
@@ -116,42 +122,42 @@ const I18N = {
   en: {
     docTitle: 'Pelican Gulp', title: 'Pelican Gulp',
     sub: 'Fly over the sea, scoop up fish, swallow them in one gulp',
-    li1: '<kbd>Space</kbd> <kbd>↑</kbd> or hold the mouse: flap to fly up',
-    li2: '<kbd>↓</kbd> <kbd>S</kbd>: dive. The higher you dive from, the deeper you go',
+    li1: '<kbd>↑</kbd> hold (or hold the mouse): flap to fly up',
+    li2: '<kbd>↓</kbd> hold: dive. The higher you dive from, the deeper you go',
     li3: 'Touch a fish with your beak to scoop it up. Your pouch holds up to <b>6</b>. Golden fish count as 3',
-    li4: '<kbd>E</kbd> <kbd>Enter</kbd> or right-click: gulp. <b>The more you swallow at once, the bigger the multiplier</b>',
+    li4: '<kbd>→</kbd> (or right-click): gulp. <b>The more you swallow at once, the bigger the multiplier</b>',
     li5: 'Seagulls steal fish from your pouch, jellyfish sting, and ❤ bubbles restore a life',
-    li6: 'Your hunger bar drains over time, and watch your oxygen underwater. <kbd>L</kbd> switches language',
-    start: 'Start game', paused: 'Paused', pauseSub: 'Press <kbd>P</kbd> or click the button to continue', resume: 'Resume',
+    li6: '<kbd>←</kbd> hold: slow down to line up with fish. Your hunger bar drains over time, and watch your oxygen underwater',
+    start: 'Start game', startKey: 'or press any arrow key', paused: 'Paused', pauseSub: 'Press <kbd>Esc</kbd> or click the button to continue', resume: 'Resume',
     over: 'Game over', record: '🎉 New record!', score: 'Score', best: 'Best', dist: 'Distance', gulpStat: 'Biggest gulp',
     again: 'Play again', dive: 'Dive', gulp: 'Gulp', langBtn: '中文',
     feast: 'Full feast!', big: 'Big gulp!', small: 'Gulp', meters: (n) => n + ' m', fishN: (n) => n + ' fish',
     breath: 'Out of breath!', starve: 'Fainted from hunger... remember to gulp your fish',
-    golden: 'Golden +3', full: 'Pouch full, gulp now!', noRoom: 'No room! Press E to gulp!',
+    golden: 'Golden +3', full: 'Pouch full, gulp now!', noRoom: 'No room! Press → to gulp!',
     stole: (n) => `A seagull stole ${n} fish!`, gullHit: 'Hit by a seagull!', jelly: 'Stung by a jellyfish!', life: 'Life +1',
     distBest: (d, b) => `${d} m · Best ${b}`, hunger: 'Hunger', oxygen: 'Oxygen',
-    pouchN: (n, c) => `Pouch ${n}/${c} · press E to gulp ×${n}`, pouch0: (c) => `Pouch 0/${c} · go catch some fish`,
-    hint: (m) => `P pause · M ${m ? 'unmute' : 'mute'} · L 中文`,
+    pouchN: (n, c) => `Pouch ${n}/${c} · press → to gulp ×${n}`, pouch0: (c) => `Pouch 0/${c} · go catch some fish`,
+    langShort: '中文',
   },
   zh: {
     docTitle: '鹈鹕大胃王', title: '鹈鹕大胃王',
     sub: '在海上飞，用大嘴兜鱼，一口吞下',
-    li1: '<kbd>空格</kbd> <kbd>↑</kbd> 或按住鼠标：拍翅膀往上飞',
-    li2: '<kbd>↓</kbd> <kbd>S</kbd>：俯冲潜水。从越高的地方冲下去，潜得越深',
+    li1: '按住 <kbd>↑</kbd>（或按住鼠标）：拍翅膀往上飞',
+    li2: '按住 <kbd>↓</kbd>：俯冲潜水。从越高的地方冲下去，潜得越深',
     li3: '用嘴碰到鱼就能兜住，喉囊最多装 <b>6</b> 条。金鱼算 3 分',
-    li4: '<kbd>E</kbd> <kbd>回车</kbd> 或鼠标右键：吞下。<b>一次吞得越多，倍数越高</b>',
+    li4: '<kbd>→</kbd>（或鼠标右键）：吞下。<b>一次吞得越多，倍数越高</b>',
     li5: '海鸥会抢你嘴里的鱼，水母会蛰你，泡泡里的❤能补血',
-    li6: '饱腹值会慢慢下降，在水下要注意氧气。<kbd>L</kbd> 切换语言',
-    start: '开始游戏', paused: '暂停', pauseSub: '按 <kbd>P</kbd> 或点击按钮继续', resume: '继续',
+    li6: '按住 <kbd>←</kbd>：减速，方便对准鱼。饱腹值会慢慢下降，在水下要注意氧气',
+    start: '开始游戏', startKey: '或按任意方向键开始', paused: '暂停', pauseSub: '按 <kbd>Esc</kbd> 或点击按钮继续', resume: '继续',
     over: '游戏结束', record: '🎉 新纪录！', score: '得分', best: '最高分', dist: '飞行距离', gulpStat: '最大一口',
     again: '再来一局', dive: '潜', gulp: '吞', langBtn: 'English',
     feast: '满嘴大餐！', big: '好大一口！', small: '咕噜', meters: (n) => n + ' 米', fishN: (n) => n + ' 条',
     breath: '憋不住啦！', starve: '饿晕了……记得吞鱼',
-    golden: '金鱼 +3', full: '嘴满了，快吞！', noRoom: '装不下了，按 E 吞！',
+    golden: '金鱼 +3', full: '嘴满了，快吞！', noRoom: '装不下了，按 → 吞！',
     stole: (n) => `海鸥抢走了 ${n} 条鱼！`, gullHit: '被海鸥撞了！', jelly: '被水母蛰了！', life: '生命 +1',
     distBest: (d, b) => `${d} 米 · 最高 ${b}`, hunger: '饱腹', oxygen: '氧气',
-    pouchN: (n, c) => `喉囊 ${n}/${c} · 按 E 吞下 ×${n}`, pouch0: (c) => `喉囊 0/${c} · 去兜鱼吧`,
-    hint: (m) => `P 暂停 · M ${m ? '开声音' : '静音'} · L English`,
+    pouchN: (n, c) => `喉囊 ${n}/${c} · 按 → 吞下 ×${n}`, pouch0: (c) => `喉囊 0/${c} · 去兜鱼吧`,
+    langShort: 'EN',
   },
 };
 let lang = 'en';
@@ -265,36 +271,39 @@ function newGame() {
     p: { x: 0, y: 260, vy: 0, ang: 0, wing: 0, inWater: false, inv: 0, gulp: 0, lastFlapSnd: 0, splashCd: 0 },
     fish: [], haz: [], picks: [], parts: [], texts: [],
     tFish: 0.6, tGull: 4, tJelly: 6, tFly: 5, tHeart: R(22, 32),
-    shake: 0, fullWarn: 0, maxGulp: 0, fishCount: 0, flapSnd: 0,
+    shake: 0, slowF: 1, fullWarn: 0, maxGulp: 0, fishCount: 0, flapSnd: 0,
   };
 }
 newGame();
 
 /* ---------- Input ---------- */
-let kFlap = false, kDive = false, mFlap = false, tDiveHeld = false;
+let kFlap = false, kDive = false, kSlow = false, mFlap = false, tDiveHeld = false;
 const $ = (id) => document.getElementById(id);
 // Show touch buttons only after the first finger touch
 addEventListener('touchstart', () => { $('tDive').classList.remove('hidden'); $('tGulp').classList.remove('hidden'); }, { once: true, passive: true });
 
+const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+let overAt = 0;
 addEventListener('keydown', (e) => {
   const c = e.code;
-  if (c === 'KeyL' && !e.repeat) { toggleLang(); return; }
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
+  if (ARROWS.includes(c)) e.preventDefault();
   if (state === 'menu' || state === 'over') {
-    if ((c === 'Space' || c === 'Enter') && !e.repeat) start();
+    // any arrow key starts; on game over wait a moment so a held key doesn't restart instantly
+    if (ARROWS.includes(c) && !e.repeat && (state === 'menu' || performance.now() - overAt > 1000)) start();
     return;
   }
-  if (c === 'KeyP' || c === 'Escape') { togglePause(); return; }
-  if (c === 'KeyM') { muted = !muted; return; }
+  if (c === 'Escape') { togglePause(); return; }
   if (state !== 'play') return;
-  if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') kFlap = true;
-  if (c === 'ArrowDown' || c === 'KeyS') kDive = true;
-  if ((c === 'KeyE' || c === 'Enter' || c === 'KeyF') && !e.repeat) gulp();
+  if (c === 'ArrowUp') kFlap = true;
+  if (c === 'ArrowDown') kDive = true;
+  if (c === 'ArrowLeft') kSlow = true;
+  if (c === 'ArrowRight' && !e.repeat) gulp();
 });
 addEventListener('keyup', (e) => {
   const c = e.code;
-  if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') kFlap = false;
-  if (c === 'ArrowDown' || c === 'KeyS') kDive = false;
+  if (c === 'ArrowUp') kFlap = false;
+  if (c === 'ArrowDown') kDive = false;
+  if (c === 'ArrowLeft') kSlow = false;
 });
 cvs.addEventListener('pointerdown', (e) => {
   audioOn();
@@ -309,11 +318,14 @@ $('tGulp').addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preve
 $('tDive').addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); tDiveHeld = true; });
 $('tDive').addEventListener('pointerup', () => { tDiveHeld = false; });
 $('tDive').addEventListener('pointerleave', () => { tDiveHeld = false; });
-addEventListener('blur', () => { kFlap = kDive = mFlap = tDiveHeld = false; if (state === 'play') togglePause(); });
+addEventListener('blur', () => { kFlap = kDive = kSlow = mFlap = tDiveHeld = false; if (state === 'play') togglePause(); });
 
 $('btnStart').onclick = start;
 $('btnRestart').onclick = start;
 $('btnResume').onclick = togglePause;
+$('bPause').onclick = () => { $('bPause').blur(); togglePause(); };
+$('bMute').onclick = () => { muted = !muted; $('bMute').textContent = muted ? '🔇' : '🔊'; $('bMute').blur(); };
+$('bLang').onclick = () => { toggleLang(); $('bLang').blur(); };
 
 function start() {
   audioOn();
@@ -394,6 +406,7 @@ function gameOver(reason) {
   $('oBest').textContent = best;
   $('oDist').textContent = L('meters')(Math.floor(g.dist));
   $('oGulp').textContent = L('fishN')(g.maxGulp);
+  overAt = performance.now();
   setTimeout(() => $('over').classList.remove('hidden'), 700);
 }
 
@@ -426,7 +439,8 @@ function update(dt) {
     return;
   }
   g.t += dt;
-  g.speed = Math.min(560, 280 + g.dist * 0.12);
+  g.slowF += ((kSlow ? 0.55 : 1) - g.slowF) * Math.min(1, dt * 6);
+  g.speed = Math.min(560, 280 + g.dist * 0.12) * g.slowF;
   g.off += g.speed * dt;
   g.dist += g.speed * dt / 40;
   p.x = VW * 0.26;
@@ -925,8 +939,7 @@ function drawHUD() {
   }
   ctx.textAlign = 'center'; ctx.font = 'bold 12px "Segoe UI",system-ui,"Microsoft YaHei","PingFang SC",sans-serif'; ctx.fillStyle = '#fff';
   ctx.fillText(n ? L('pouchN')(n, CAP) : L('pouch0')(CAP), cx, 52);
-  ctx.textAlign = 'right'; ctx.font = '13px "Segoe UI",system-ui,"Microsoft YaHei","PingFang SC",sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.75)';
-  ctx.fillText(L('hint')(muted), VW - 18, 18);
+
 }
 
 function render() {
