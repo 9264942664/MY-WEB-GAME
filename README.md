@@ -1,5 +1,7 @@
 # MY-WEB-GAME
 
+**English** | [简体中文](README.zh-CN.md)
+
 A collection of small browser games. Each game lives in its own folder as a single HTML file with no dependencies. Open its `index.html` in a browser to play.
 
 ## Games
