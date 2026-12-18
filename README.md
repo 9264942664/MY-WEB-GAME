@@ -40,7 +40,7 @@ On touch screens, **Dive** and **Gulp** buttons appear after the first touch.
 - Seagulls steal fish from your pouch, and jellyfish sting.
 - Heart bubbles on the surface restore a life.
 - Your hunger bar drains over time, so keep gulping. Watch your oxygen underwater.
-- **Reach 3000 points to clear the game.** Fireworks celebrate the win, then you can keep playing for a high score.
+- **Reach 2000 points to clear the game.** Fireworks celebrate the win, then you can keep playing for a high score.
 
 </details>
 
@@ -84,6 +84,6 @@ On touch screens, **Dive** and **Gulp** buttons appear after the first touch.
 - 海鸥会抢你嘴里的鱼，水母会蛰你。
 - 海面上的爱心泡泡能补一条命。
 - 饱腹值会一直下降，记得经常吞鱼；在水下要注意氧气。
-- **达到 3000 分即可通关**，会放烟花庆祝，之后还可以继续玩刷高分。
+- **达到 2000 分即可通关**，会放烟花庆祝，之后还可以继续玩刷高分。
 
 </details>
