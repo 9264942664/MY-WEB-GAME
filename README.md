@@ -1,10 +1,20 @@
 # MY-WEB-GAME
 
+A collection of small browser games. Each game lives in its own folder as a single HTML file with no dependencies. Open its `index.html` in a browser to play.
+
+## Games
+
+| Game | Folder | Description |
+| --- | --- | --- |
+| [Pelican Gulp](#pelican-gulp) | [`pelican-gulp/`](pelican-gulp/index.html) | Fly a pelican over the sea, dive for fish and gulp them down |
+
+---
+
 ## Pelican Gulp
 
 A side-scrolling browser game: fly a pelican over the sea, dive for fish, scoop them into your pouch and gulp them down. The more fish you swallow at once, the bigger the score multiplier.
 
-Play it by opening [`pelican-gulp/index.html`](pelican-gulp/index.html) in a browser. It is a single HTML file with no dependencies.
+Play: open [`pelican-gulp/index.html`](pelican-gulp/index.html). Languages: English and 中文.
 
 ### Controls
 
